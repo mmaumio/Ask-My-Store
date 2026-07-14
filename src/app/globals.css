@@ -1,0 +1,28 @@
+/* Ask My Store playground tokens */
+:root {
+  --ink: #1a1f36;        /* deep indigo, shared with the widget */
+  --ink-soft: #5a5f78;
+  --paper: #f4f5fa;      /* cool paper */
+  --card: #ffffff;
+  --line: #e0e3ef;
+  --amber: #f5a623;      /* grounding highlight */
+  --green: #1f7a4d;
+  --red: #b42318;
+  --mono: "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
