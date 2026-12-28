@@ -21,13 +21,17 @@ export async function embedQuery(question: string): Promise<number[]> {
 }
 
 /** Embed products or policies for storage. */
-export async function embedDocuments(docs: EmbeddingDocument[]): Promise<number[][]> {
+export async function embedDocuments(
+  docs: EmbeddingDocument[],
+  options: { maxRetries?: number } = {}
+): Promise<number[][]> {
   const values = docs.map((d) => `title: ${d.title} | text: ${d.text}`);
   const all: number[][] = [];
   for (let i = 0; i < values.length; i += EMBEDDING_BATCH) {
     const { embeddings } = await embedMany({
       model: EMBEDDING_MODEL,
       values: values.slice(i, i + EMBEDDING_BATCH),
+      maxRetries: options.maxRetries,
     });
     all.push(...embeddings);
   }
