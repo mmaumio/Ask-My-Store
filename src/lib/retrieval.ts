@@ -1,5 +1,5 @@
 import { sql, toVectorLiteral } from "./db";
-import { embedText } from "./ai";
+import { embedQuery } from "./ai";
 
 export type QueryFilters = {
   minPrice?: number;
@@ -29,7 +29,9 @@ export type RetrievedPolicy = {
 
 const PRODUCT_TOP_K = 6;
 const POLICY_TOP_K = 2;
-const MIN_SIMILARITY = 0.15; // cosine similarity floor; below this it's noise
+// Cosine similarity floor; below this it's noise. gemini-embedding-2 scores even
+// unrelated text around 0.6 on the demo catalogue, so this is specific to it.
+const MIN_SIMILARITY = 0.63;
 
 /**
  * Tenant-scoped semantic search. Every query is pinned to ONE tenant_id at
@@ -42,7 +44,7 @@ export async function retrieve(
   question: string,
   filters: QueryFilters = {}
 ): Promise<{ products: RetrievedChunk[]; policies: RetrievedPolicy[] }> {
-  const vec = toVectorLiteral(await embedText(question));
+  const vec = toVectorLiteral(await embedQuery(question));
 
   const [products, policies] = await Promise.all([
     sql<RetrievedChunk[]>`

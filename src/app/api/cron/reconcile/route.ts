@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { sql, toVectorLiteral } from "@/lib/db";
-import { embedTexts } from "@/lib/ai";
+import { embedDocuments } from "@/lib/ai";
 import { productToChunk } from "@/lib/chunking";
 
 export const runtime = "nodejs";
@@ -63,7 +63,9 @@ export async function GET(req: Request) {
         metadata: p.metadata,
       })
     );
-    const embeddings = await embedTexts(texts);
+    const embeddings = await embedDocuments(
+      stale.map((p, i) => ({ title: p.title, text: texts[i] }))
+    );
 
     await sql.begin(async (tx) => {
       for (let i = 0; i < stale.length; i++) {

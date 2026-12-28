@@ -1,6 +1,6 @@
 /**
  * Seed a demo tenant with a small outdoor-gear catalogue and store policies.
- * Requires DATABASE_URL and OPENAI_API_KEY.
+ * Requires DATABASE_URL and GOOGLE_GENERATIVE_AI_API_KEY.
  *
  *   npm run db:schema
  *   npm run seed
@@ -8,7 +8,7 @@
 import { sql, toVectorLiteral } from "../src/lib/db";
 import { generateKeys } from "../src/lib/tenants";
 import { productToChunk, contentHash, type IncomingProduct } from "../src/lib/chunking";
-import { embedTexts } from "../src/lib/ai";
+import { embedDocuments } from "../src/lib/ai";
 
 const DEMO_PRODUCTS: IncomingProduct[] = [
   {
@@ -150,7 +150,9 @@ async function main() {
 
   const chunkTexts = DEMO_PRODUCTS.map(productToChunk);
   console.log(`Embedding ${chunkTexts.length} product chunks...`);
-  const productEmbeddings = await embedTexts(chunkTexts);
+  const productEmbeddings = await embedDocuments(
+    DEMO_PRODUCTS.map((p, i) => ({ title: p.title, text: chunkTexts[i] }))
+  );
 
   for (let i = 0; i < DEMO_PRODUCTS.length; i++) {
     const p = DEMO_PRODUCTS[i];
@@ -174,8 +176,8 @@ async function main() {
   console.log(`Inserted ${DEMO_PRODUCTS.length} products with chunks.`);
 
   console.log(`Embedding ${DEMO_POLICIES.length} policies...`);
-  const policyEmbeddings = await embedTexts(
-    DEMO_POLICIES.map((p) => `${p.title}\n${p.content}`)
+  const policyEmbeddings = await embedDocuments(
+    DEMO_POLICIES.map((p) => ({ title: p.title, text: p.content }))
   );
   for (let i = 0; i < DEMO_POLICIES.length; i++) {
     const p = DEMO_POLICIES[i];

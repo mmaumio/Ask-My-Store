@@ -3,7 +3,7 @@ import { z } from "zod";
 import { sql, toVectorLiteral } from "@/lib/db";
 import { tenantFromApiKey } from "@/lib/tenants";
 import { productToChunk, contentHash } from "@/lib/chunking";
-import { embedText } from "@/lib/ai";
+import { embedDocuments } from "@/lib/ai";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -72,7 +72,7 @@ export async function POST(req: Request) {
   }
 
   const chunkText = productToChunk(full);
-  const embedding = await embedText(chunkText);
+  const [embedding] = await embedDocuments([{ title: full.title, text: chunkText }]);
 
   await sql.begin(async (tx) => {
     const [row] = await tx<{ id: string }[]>`

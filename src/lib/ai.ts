@@ -1,20 +1,37 @@
-import { openai } from "@ai-sdk/openai";
-import { anthropic } from "@ai-sdk/anthropic";
+import { google } from "@ai-sdk/google";
 import { embed, embedMany, streamText } from "ai";
 import type { RetrievedChunk, RetrievedPolicy } from "./retrieval";
 
-const EMBEDDING_MODEL = openai.embedding("text-embedding-3-small"); // 1536 dims
-const ANSWER_MODEL = anthropic("claude-haiku-5-5");
+// 1536 dims, matching the vector(1536) columns in db/schema.sql. Vectors from
+// different embedding models can't be compared, so changing this model means
+// re-embedding every product and policy.
+const EMBEDDING_MODEL = google.embedding("gemini-embedding-2", { outputDimensionality: 1536 });
+const EMBEDDING_BATCH = 100; // Gemini's limit per batch request
+const ANSWER_MODEL = google("gemini-3.5-flash-lite");
 
-export async function embedText(text: string): Promise<number[]> {
-  const { embedding } = await embed({ model: EMBEDDING_MODEL, value: text });
+export type EmbeddingDocument = { title: string; text: string };
+
+/** Embed a shopper's question. The prefixes are how this model tells questions from documents. */
+export async function embedQuery(question: string): Promise<number[]> {
+  const { embedding } = await embed({
+    model: EMBEDDING_MODEL,
+    value: `task: search result | query: ${question}`,
+  });
   return embedding;
 }
 
-export async function embedTexts(texts: string[]): Promise<number[][]> {
-  if (texts.length === 0) return [];
-  const { embeddings } = await embedMany({ model: EMBEDDING_MODEL, values: texts });
-  return embeddings;
+/** Embed products or policies for storage. */
+export async function embedDocuments(docs: EmbeddingDocument[]): Promise<number[][]> {
+  const values = docs.map((d) => `title: ${d.title} | text: ${d.text}`);
+  const all: number[][] = [];
+  for (let i = 0; i < values.length; i += EMBEDDING_BATCH) {
+    const { embeddings } = await embedMany({
+      model: EMBEDDING_MODEL,
+      values: values.slice(i, i + EMBEDDING_BATCH),
+    });
+    all.push(...embeddings);
+  }
+  return all;
 }
 
 /**
@@ -60,7 +77,7 @@ export function streamGroundedAnswer(opts: {
     // The model's thinking counts towards this cap, so leave room beyond the
     // short answer itself.
     maxTokens: 4000,
-    // Claude Haiku 5.5 rejects any temperature other than 1, and the AI SDK
+    // Google recommends the default of 1 for Gemini 3 models, and the AI SDK
     // sends 0 when it is left out.
     temperature: 1,
     onFinish: async ({ text }) => {

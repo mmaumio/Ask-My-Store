@@ -3,7 +3,7 @@ import { z } from "zod";
 import { sql, toVectorLiteral } from "@/lib/db";
 import { tenantFromApiKey } from "@/lib/tenants";
 import { productToChunk, contentHash, type IncomingProduct } from "@/lib/chunking";
-import { embedTexts } from "@/lib/ai";
+import { embedDocuments } from "@/lib/ai";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -69,7 +69,9 @@ export async function POST(req: Request) {
 
   // 2. Embed only the changed products, one chunk per product.
   const chunkTexts = changed.map((p) => productToChunk(p));
-  const embeddings = await embedTexts(chunkTexts);
+  const embeddings = await embedDocuments(
+    changed.map((p, i) => ({ title: p.title, text: chunkTexts[i] }))
+  );
 
   // 3. Upsert products and replace their chunk, atomically per batch.
   await sql.begin(async (tx) => {
@@ -113,8 +115,8 @@ export async function POST(req: Request) {
 
   // 4. Policies: simple replace-by-title semantics.
   if (policies.length > 0) {
-    const policyEmbeddings = await embedTexts(
-      policies.map((p) => `${p.title}\n${p.content}`)
+    const policyEmbeddings = await embedDocuments(
+      policies.map((p) => ({ title: p.title, text: p.content }))
     );
     await sql.begin(async (tx) => {
       for (let i = 0; i < policies.length; i++) {

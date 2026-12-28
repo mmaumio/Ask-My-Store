@@ -9,7 +9,7 @@ Storefront (widget.js)
       | X-Public-Key
       v
 POST /api/query  ->  retrieval.ts (tenant-scoped HNSW cosine search + filters)
-                 ->  ai.ts (Claude via Vercel AI SDK, grounded system prompt)
+                 ->  ai.ts (Gemini via Vercel AI SDK, grounded system prompt)
                  ->  SSE stream: sources -> tokens -> done
                  ->  query_logs
 
@@ -26,12 +26,12 @@ Key design decisions:
 - One chunk per product. Product records are short; splitting them separates the price from the title and hurts grounding. The retrieval unit equals the recommendation unit.
 - Content hashing everywhere. Re-syncing a full catalogue only pays embedding cost for rows that actually changed.
 - Tenant isolation at the SQL layer. Every retrieval query is pinned to a tenant_id; public keys can only read, secret keys can only write.
-- Embeddings: OpenAI text-embedding-3-small (1536 dims). Answers: Claude Haiku 5.5, grounded-only system prompt.
+- Embeddings: Google gemini-embedding-2 (1536 dims). Answers: Gemini 3.5 Flash-Lite, grounded-only system prompt.
 
 ## Setup
 
 1. Create a Postgres database with pgvector (Neon, Supabase, or Vercel Postgres).
-2. Copy `.env.example` to `.env.local` and fill in `DATABASE_URL`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `CRON_SECRET`.
+2. Copy `.env.example` to `.env.local` and fill in `DATABASE_URL`, `GOOGLE_GENERATIVE_AI_API_KEY`, `CRON_SECRET`.
 3. Install and initialise:
 
 ```bash
@@ -49,7 +49,7 @@ npm run dev
 vercel
 ```
 
-Set the four environment variables in the Vercel dashboard. `vercel.json` registers the reconcile cron at 03:00 UTC daily; Vercel injects `CRON_SECRET` as the bearer token automatically when configured in project settings.
+Set the three environment variables in the Vercel dashboard. `vercel.json` registers the reconcile cron at 03:00 UTC daily; Vercel injects `CRON_SECRET` as the bearer token automatically when configured in project settings.
 
 ## Embedding the widget
 

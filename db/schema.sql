@@ -48,7 +48,7 @@ CREATE INDEX IF NOT EXISTS products_tenant_stock_idx ON products (tenant_id, in_
 
 -- ---------------------------------------------------------------------------
 -- Chunks: one chunk per product (title + description + facts flattened into a
--- single passage). embedding dimension matches text-embedding-3-small (1536).
+-- single passage). embedding dimension is 1536, set in src/lib/ai.ts.
 -- ---------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS chunks (
   id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
