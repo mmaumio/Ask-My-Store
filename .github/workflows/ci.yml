@@ -34,6 +34,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm test
       # No environment variables here on purpose: Preview builds have none.
       - name: Build and type check
         run: npm run build

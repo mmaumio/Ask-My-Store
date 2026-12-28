@@ -54,7 +54,7 @@ Vercel is connected to this repository, so a merge to `master` releases to produ
 
 Preview builds need no environment variables and never run migrations. Do not give Preview the production `DATABASE_URL`.
 
-Environment variables, set in Vercel for Production: `DATABASE_URL`, `GOOGLE_GENERATIVE_AI_API_KEY`, `CRON_SECRET`. A changed value applies from the next deployment. `vercel.json` registers the reconcile cron at 03:00 UTC daily, and it is refused until `CRON_SECRET` is set.
+Environment variables, set in Vercel for Production: `DATABASE_URL`, `GOOGLE_GENERATIVE_AI_API_KEY`, `CRON_SECRET`. `OWNER_INVITE_CODE` is optional and opens sign-up for shop owners. A changed value applies from the next deployment. `vercel.json` registers the reconcile cron at 03:00 UTC daily, and it is refused until `CRON_SECRET` is set.
 
 ### Changing the database
 
@@ -79,6 +79,25 @@ Your own buttons can open the chat with `AskMyStore.open()` or `AskMyStore.ask("
 
 - The model names the products its answer is about, and only those become cards. A price limit in the question ("under £100") is also enforced in code.
 - The server keeps no chat state. The widget sends the last few turns as `history` and the last cards as `shown_product_ids`, so "do you have it in blue?" works.
+
+## Shop owner dashboard
+
+Shop owners look after their own shop at `/dashboard`, without touching the API:
+
+- **Products:** upload an Excel or CSV file. Shopify and WooCommerce exports are recognised, and any other spreadsheet gets a column picker and a preview. Products can also be added, edited and deleted by hand.
+- **Store information:** delivery, returns, sizing and common questions.
+- **Add to your website:** the widget code to copy, and a sample page to try it on.
+
+Uploads are saved at once and then embedded a few at a time while the page is open. If Gemini's rate limit is reached, the dashboard waits and tries again, and the nightly reconcile finishes what is left.
+
+Set `OWNER_INVITE_CODE` to let owners sign up at `/signup` (or send them `/signup?code=...`). Without it, sign-up is closed. A shop can hold 2,000 products, set in `src/lib/schemas.ts`.
+
+There is no email service, so the person running the app resets passwords:
+
+```bash
+npm run owner -- owner@example.com              # new password for an account
+npm run owner -- owner@example.com ams_pk_...   # new sign-in for an existing shop
+```
 
 ## API quick reference
 
