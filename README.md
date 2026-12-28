@@ -10,7 +10,7 @@ Storefront (widget.js)
       v
 POST /api/query  ->  retrieval.ts (tenant-scoped HNSW cosine search + filters)
                  ->  ai.ts (Gemini via Vercel AI SDK, grounded system prompt)
-                 ->  SSE stream: sources -> tokens -> done
+                 ->  SSE stream: product cards -> tokens -> done
                  ->  query_logs
 
 Shopify / WooCommerce
@@ -41,7 +41,8 @@ npm run seed        # demo tenant + catalogue, prints your keys
 npm run dev
 ```
 
-4. Open http://localhost:3000, paste the printed `ams_pk_...` key and ask: "Do you have waterproof trail shoes under £100?"
+4. Set `DEMO_PUBLIC_KEY` in `.env.local` to the printed `ams_pk_...` key and restart.
+5. Open http://localhost:3000/demo for the demo storefront, or http://localhost:3000 for the playground, and ask: "Do you have waterproof trail shoes under £100?"
 
 ## Deployment
 
@@ -68,8 +69,16 @@ Add a new file such as `db/migrations/0002_add_uploads.sql`. Never edit a file t
 <script src="https://YOUR-APP.vercel.app/widget.js"
         data-public-key="ams_pk_..."
         data-title="Ask us anything"
+        data-color="#1a1f36"
         defer></script>
 ```
+
+Your own buttons can open the chat with `AskMyStore.open()` or `AskMyStore.ask("Is it in stock?")`. The chat is kept in the shopper's browser tab, so it carries on from page to page.
+
+## Cards and follow-up questions
+
+- The model names the products its answer is about, and only those become cards. A price limit in the question ("under £100") is also enforced in code.
+- The server keeps no chat state. The widget sends the last few turns as `history` and the last cards as `shown_product_ids`, so "do you have it in blue?" works.
 
 ## Shop owner dashboard
 

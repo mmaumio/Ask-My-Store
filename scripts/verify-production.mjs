@@ -55,6 +55,7 @@ try {
   await check("new version is live and its database is ready", newVersionIsLive, 12, 10_000);
   await check("home page loads", () => pageLoads("/"), 3, 5_000);
   await check("widget loads", () => pageLoads("/widget.js"), 3, 5_000);
+  await check("demo store loads", () => pageLoads("/demo"), 3, 5_000);
   // The free Gemini tier is limited per minute, so wait that out before failing.
   await check("a real question gets an answer", questionGetsAnswered, 3, 30_000);
 } catch (err) {
