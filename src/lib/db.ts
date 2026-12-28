@@ -16,9 +16,14 @@ if (!connectionString) {
   throw new Error("DATABASE_URL is not set");
 }
 
+// Neon's copied URLs include channel_binding, which postgres.js would pass to
+// the server as a setting, and the server then refuses the connection.
+const databaseUrl = new URL(connectionString);
+databaseUrl.searchParams.delete("channel_binding");
+
 export const sql =
   globalThis.__sql ??
-  postgres(connectionString, {
+  postgres(databaseUrl.toString(), {
     max: 1,
     idle_timeout: 20,
     connect_timeout: 10,
