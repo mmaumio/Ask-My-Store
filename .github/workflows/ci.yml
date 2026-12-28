@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # No environment variables here on purpose: Preview builds have none.
+      - name: Build and type check
+        run: npm run build
+      - name: Apply migrations to an empty database, then again
+        run: npm run db:migrate && npm run db:migrate
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+      - name: Start the app and check it responds
+        run: |
+          npm start &
+          curl --fail --silent --show-error --retry 15 --retry-all-errors --retry-delay 1 http://localhost:3000/api/health
+          curl --fail --silent --show-error --output /dev/null http://localhost:3000/
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres

@@ -1,6 +1,6 @@
 -- Ask My Store: schema for a multi-tenant e-commerce RAG service.
 -- Requires Postgres 15+ with the pgvector extension (Neon, Supabase, Vercel Postgres all support it).
--- Apply with: psql "$DATABASE_URL" -f db/schema.sql
+-- Applied by scripts/migrate.mjs. Do not edit: add a new numbered file instead.
 
 CREATE EXTENSION IF NOT EXISTS vector;
 CREATE EXTENSION IF NOT EXISTS pgcrypto; -- gen_random_uuid()

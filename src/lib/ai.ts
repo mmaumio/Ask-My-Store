@@ -2,7 +2,7 @@ import { google } from "@ai-sdk/google";
 import { embedMany, streamText } from "ai";
 import type { RetrievedChunk, RetrievedPolicy } from "./retrieval";
 
-// 1536 dims, matching the vector(1536) columns in db/schema.sql. Vectors from
+// 1536 dims, matching the vector(1536) columns in db/migrations. Vectors from
 // different embedding models can't be compared, so changing this model means
 // re-embedding every product and policy.
 const EMBEDDING_MODEL = google.embedding("gemini-embedding-2", { outputDimensionality: 1536 });
