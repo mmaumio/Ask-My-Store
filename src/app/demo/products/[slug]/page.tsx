@@ -54,9 +54,7 @@ export default async function DemoProductPage({ params }: Props) {
           <AskButtons
             questions={[
               `What is the ${product.title} best for?`,
-              product.in_stock
-                ? `What goes well with the ${product.title}?`
-                : `What could I buy instead of the ${product.title}?`,
+              `Can I return the ${product.title}?`,
               `How long would delivery of the ${product.title} take?`,
             ]}
           />
