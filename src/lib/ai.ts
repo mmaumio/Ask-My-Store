@@ -4,7 +4,7 @@ import { embed, embedMany, streamText } from "ai";
 import type { RetrievedChunk, RetrievedPolicy } from "./retrieval";
 
 const EMBEDDING_MODEL = openai.embedding("text-embedding-3-small"); // 1536 dims
-const ANSWER_MODEL = anthropic("claude-3-5-haiku-latest");
+const ANSWER_MODEL = anthropic("claude-haiku-5-5");
 
 export async function embedText(text: string): Promise<number[]> {
   const { embedding } = await embed({ model: EMBEDDING_MODEL, value: text });
@@ -57,8 +57,12 @@ export function streamGroundedAnswer(opts: {
       policyContext || "(no matching store information)",
     ].join("\n"),
     prompt: opts.question,
-    maxTokens: 600,
-    temperature: 0.2,
+    // The model's thinking counts towards this cap, so leave room beyond the
+    // short answer itself.
+    maxTokens: 4000,
+    // Claude Haiku 5.5 rejects any temperature other than 1, and the AI SDK
+    // sends 0 when it is left out.
+    temperature: 1,
     onFinish: async ({ text }) => {
       await opts.onFinish?.(text);
     },

@@ -96,8 +96,16 @@ export async function POST(req: Request) {
           },
         });
 
-        for await (const token of result.textStream) {
-          send({ type: "token", text: token });
+        // textStream silently drops model errors, so read fullStream instead.
+        let finishReason = "unknown";
+        for await (const part of result.fullStream) {
+          if (part.type === "error") throw part.error;
+          if (part.type === "text-delta") send({ type: "token", text: part.textDelta });
+          if (part.type === "finish") finishReason = part.finishReason;
+        }
+        // Anything but a normal stop means the answer was refused or cut short.
+        if (finishReason !== "stop") {
+          throw new Error(`Answer ended early (finish reason: ${finishReason})`);
         }
         send({ type: "done" });
       } catch (err) {

@@ -26,7 +26,7 @@ Key design decisions:
 - One chunk per product. Product records are short; splitting them separates the price from the title and hurts grounding. The retrieval unit equals the recommendation unit.
 - Content hashing everywhere. Re-syncing a full catalogue only pays embedding cost for rows that actually changed.
 - Tenant isolation at the SQL layer. Every retrieval query is pinned to a tenant_id; public keys can only read, secret keys can only write.
-- Embeddings: OpenAI text-embedding-3-small (1536 dims). Answers: Claude 3.5 Haiku, temperature 0.2, grounded-only system prompt.
+- Embeddings: OpenAI text-embedding-3-small (1536 dims). Answers: Claude Haiku 5.5, grounded-only system prompt.
 
 ## Setup
 
