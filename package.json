@@ -5,8 +5,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "vercel-build": "node scripts/check-env.mjs && next build && node scripts/migrate.mjs --production-only",
     "start": "next start",
-    "db:schema": "psql \"$DATABASE_URL\" -f db/schema.sql",
+    "db:migrate": "node scripts/migrate.mjs",
     "seed": "tsx scripts/seed.ts"
   },
   "dependencies": {

@@ -1,0 +1,24 @@
+name: Verify production
+
+# Vercel reports each finished deployment to GitHub, which starts this.
+on: deployment_status
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: verify-production
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: node scripts/verify-production.mjs https://askmystore.techvibesit.com "$COMMIT"
+        env:
+          COMMIT: ${{ github.event.deployment.sha }}

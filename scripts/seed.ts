@@ -2,7 +2,7 @@
  * Seed a demo tenant with a small outdoor-gear catalogue and store policies.
  * Requires DATABASE_URL and GOOGLE_GENERATIVE_AI_API_KEY.
  *
- *   npm run db:schema
+ *   npm run db:migrate
  *   npm run seed
  */
 import { sql, toVectorLiteral } from "../src/lib/db";
