@@ -36,20 +36,31 @@ Key design decisions:
 
 ```bash
 npm install
-npm run db:schema   # applies db/schema.sql
+npm run db:migrate  # applies db/migrations
 npm run seed        # demo tenant + catalogue, prints your keys
 npm run dev
 ```
 
 4. Open http://localhost:3000, paste the printed `ams_pk_...` key and ask: "Do you have waterproof trail shoes under £100?"
 
-## Deploy to Vercel
+## Deployment
 
-```bash
-vercel
-```
+Vercel is connected to this repository, so a merge to `master` releases to production.
 
-Set the three environment variables in the Vercel dashboard. `vercel.json` registers the reconcile cron at 03:00 UTC daily; Vercel injects `CRON_SECRET` as the bearer token automatically when configured in project settings.
+1. A pull request runs `.github/workflows/ci.yml`: install, build without secrets, migrations against an empty Postgres with pgvector, and a check that the app starts.
+2. Merging starts the Vercel production build (`vercel-build` in `package.json`). It stops if a required environment variable is missing, builds the app, then applies new database migrations. If any step fails, the previous release stays live.
+3. After the release, `.github/workflows/verify-production.yml` checks the live site: the new version is serving, the database is ready, and a real question gets an answer.
+
+Preview builds need no environment variables and never run migrations. Do not give Preview the production `DATABASE_URL`.
+
+Environment variables, set in Vercel for Production: `DATABASE_URL`, `GOOGLE_GENERATIVE_AI_API_KEY`, `CRON_SECRET`. A changed value applies from the next deployment. `vercel.json` registers the reconcile cron at 03:00 UTC daily, and it is refused until `CRON_SECRET` is set.
+
+### Changing the database
+
+Add a new file such as `db/migrations/0002_add_uploads.sql`. Never edit a file that has already been released; the migration runner refuses it.
+
+- Only add things (tables, or columns that are nullable or have a default). The previous release keeps running against the new schema for a moment, and rolling back the app does not roll back the database.
+- All pending files run in one transaction, so `CREATE INDEX CONCURRENTLY` is not supported.
 
 ## Embedding the widget
 
